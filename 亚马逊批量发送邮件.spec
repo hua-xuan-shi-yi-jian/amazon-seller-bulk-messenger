@@ -15,7 +15,7 @@ a = Analysis(
     hiddenimports=[
         'playwright', 'playwright.sync_api',
         'tkinter', 'tkinter.filedialog', 'tkinter.messagebox', 'tkinter.ttk',
-        'a2autolib', 'a2autolib2', 'a2autolib2.amazon', 'a2autolib2.amazon.login',
+        'a2autolib2', 'a2autolib2.amazon', 'a2autolib2.amazon.login',
         'a2autolib2.amazon.marketplace', 'a2autolib2.amazon.constants',
         'a2autolib2.amazon.utils', 'a2autolib2.common', 'a2autolib2.common.logging',
         'ziniao_browser',
