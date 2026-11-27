@@ -1,21 +1,7 @@
-<!-- TRELLIS:START -->
-# Trellis Instructions
+# 项目开发说明
 
-These instructions are for AI assistants working in this project.
+本项目使用 Git 和仓库内的文档管理开发。
 
-This project is managed by Trellis. The working knowledge you need lives under `.trellis/`:
-
-- `.trellis/workflow.md` — development phases, when to create tasks, skill routing
-- `.trellis/spec/` — package- and layer-scoped coding guidelines (read before writing code in a given layer)
-- `.trellis/workspace/` — per-developer journals and session traces
-- `.trellis/tasks/` — active and archived tasks (PRDs, research, jsonl context)
-
-If a Trellis command is available on your platform (e.g. `/trellis:finish-work`, `/trellis:continue`), prefer it over manual steps. Not every platform exposes every command.
-
-If you're using Codex or another agent-capable tool, additional project-scoped helpers may live in:
-- `.agents/skills/` — reusable Trellis skills
-- `.codex/agents/` — optional custom subagents
-
-Managed by Trellis. Edits outside this block are preserved; edits inside may be overwritten by a future `trellis update`.
-
-<!-- TRELLIS:END -->
+- 修改桌面界面、进程管理或安装包时，参阅 [Tauri 开发与打包](docs/TAURI_DEVELOPMENT.md)。
+- 修改订单处理、浏览器操作或飞书回传时，保留发送防重和人工核对规则。
+- 修改桌面端与执行器之间的通信时，同步更新 [消息协议](src/shared/protocol/v1.schema.json)，并用离线模拟任务验证。

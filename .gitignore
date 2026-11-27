@@ -1,36 +1,55 @@
-# ============================================
-# 敏感凭据与客户数据（绝不提交）
-# ============================================
+# Local credentials and customer data
+.env
+.env.*
+!.env.example
 config.json
 回访信息.txt
 亚马逊已购用户批量发送产品说明书邮件.txt
 output/
-
-# 调试采样文件（含真实订单号与买家信息）
+/logs/
+*.csv
+*.tsv
+*.xls*
+*.pdf
+说明书/
 订单管理页元素.txt
+*HTML.txt
+*.har
+*.log
 
-# ============================================
-# 构建产物
-# ============================================
-dist/
-build/
+# Python and browser caches
+.venv/
+venv/
 __pycache__/
-*.pyc
-*.pyo
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.playwright/
 
-# ============================================
-# 系统 / 快捷方式
-# ============================================
+# Build artifacts and local distributions
+build/
+dist/
+backups/
+分发版_*/
+*.exe
+*.zip
+.tk-runtime/
+/.local/
+/node_modules/
+/src/main/gen/
+*.egg-info/
+*.msi
+*.pfx
+*.p12
+
+# Desktop files and local assistant state
 *.lnk
 Thumbs.db
 Desktop.ini
-
-# 测试/浏览器缓存（自动重建）
-.pytest_cache/
-.playwright/
-
-# ============================================
-# Trellis 工作区与任务记录（含运行日志）
-# ============================================
-.trellis/workspace/
-.trellis/tasks/
+.DS_Store
+.claude/
+.agents/
+.codex/

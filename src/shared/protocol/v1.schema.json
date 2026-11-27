@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tauri and Amazon RPA stdio message",
+  "$comment": "For real tasks the runner records ledger attribution in dataDir/output/runId/order-history.txt and execution outcomes in order-outcomes.txt in the same folder. Tab-separated journal entries contain outcome and order ID. Failure entries can also contain step and reason. The follow-up ledger under ledgerDir may include recorded_at and sales_channels maps keyed by pending order ID, and a completed map for manually resolved orders that the runner preserves. Order IDs are not sent as protocol frames.",
+  "type": "object",
+  "required": ["v", "type"],
+  "properties": {
+    "v": {"const": 1},
+    "type": {"enum": ["hello", "start", "pause", "resume", "stop", "prompt_response", "ack", "error", "state", "progress", "log", "prompt", "result", "list_stores", "stores"]},
+    "requestId": {"type": "string", "minLength": 1},
+    "runId": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,80}$"},
+    "seq": {"type": "integer", "minimum": 1},
+    "payload": {"type": "object"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"type": {"const": "hello"}}},
+      "then": {
+        "properties": {"payload": {"properties": {"orderLedger": {"const": "store-id", "description": "Required for the desktop to start a real task using ledgerDir."}}}}
+      }
+    },
+    {
+      "if": {"properties": {"type": {"enum": ["start", "pause", "resume", "stop", "prompt_response", "ack"]}}},
+      "then": {"required": ["runId", "requestId"]}
+    },
+    {
+      "if": {"properties": {"type": {"enum": ["state", "progress", "log", "prompt", "result"]}}},
+      "then": {"required": ["runId", "seq", "payload"]}
+    },
+    {
+      "if": {"properties": {"type": {"const": "result"}}},
+      "then": {"properties": {"payload": {"properties": {
+        "successCount": {"type": "integer", "minimum": 0},
+        "failCount": {"type": "integer", "minimum": 0},
+        "skipCount": {"type": "integer", "minimum": 0}
+      }}}}
+    },
+    {
+      "if": {"properties": {"type": {"const": "progress"}}},
+      "then": {"properties": {"payload": {"properties": {
+        "orderOutcomes": {
+          "type": ["object", "null"],
+          "description": "Cumulative outcomes within the current order page. Unresolved orders are the remaining part of total.",
+          "required": ["total", "failed", "success", "skipped"],
+          "properties": {
+            "total": {"type": "integer", "minimum": 1},
+            "failed": {"type": "integer", "minimum": 0},
+            "success": {"type": "integer", "minimum": 0},
+            "skipped": {"type": "integer", "minimum": 0}
+          }
+        }
+      }}}}
+    },
+    {
+      "if": {"properties": {"type": {"const": "log"}}},
+      "then": {
+        "properties": {"payload": {
+          "required": ["message"],
+          "properties": {"message": {"type": "string", "description": "Redacted, formatted log line, with time, level, run ID and source when emitted by Python."}}
+        }}
+      }
+    },
+    {
+      "if": {"properties": {"type": {"const": "prompt"}}},
+      "then": {"properties": {"payload": {
+        "required": ["promptId", "kind", "message", "choices"],
+        "properties": {
+          "promptId": {"type": "string"},
+          "kind": {"type": "string"},
+          "message": {"type": "string"},
+          "choices": {"type": "array", "items": {"type": "string"}}
+        },
+        "if": {"properties": {"kind": {"const": "retry_followup"}}},
+        "then": {"properties": {"choices": {"const": ["retry", "defer"]}}}
+      }}}
+    },
+    {
+      "if": {"properties": {"type": {"const": "start"}}},
+      "then": {
+        "required": ["payload"],
+        "properties": {"payload": {"required": ["dataDir", "config"], "properties": {"dataDir": {"type": "string"}, "taskId": {"type": "string", "format": "uuid", "description": "Stable task ID used with ledgerDir to scope follow-up retries."}, "ledgerDir": {"type": "string", "description": "Absolute store-ID ledger directory under dataDir/output/stores. Required for real tasks and omitted in fixture mode."}, "config": {"type": "object", "properties": {"store_oauth": {"type": "string"}, "followup_messages": {"type": "object", "additionalProperties": {"type": "string"}}}}}}}
+      }
+    },
+    {
+      "if": {"properties": {"type": {"const": "list_stores"}}},
+      "then": {"required": ["payload"], "properties": {"payload": {"required": ["config"], "properties": {"config": {"type": "object"}}}}}
+    },
+    {
+      "if": {"properties": {"type": {"const": "stores"}}},
+      "then": {"required": ["payload"], "properties": {"payload": {"required": ["stores"], "properties": {"stores": {"type": "array", "items": {"type": "object", "required": ["id", "name"], "properties": {"id": {"type": "string"}, "name": {"type": "string"}}}}}}}}
+    },
+    {
+      "if": {"properties": {"type": {"const": "prompt_response"}}},
+      "then": {
+        "required": ["payload"],
+        "properties": {"payload": {"required": ["promptId", "choice"], "properties": {"promptId": {"type": "string"}, "choice": {"type": "string"}}}}
+      }
+    }
+  ]
+}

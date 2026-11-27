@@ -1,0 +1,27 @@
+[project]
+name = "amazon-messenger"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "loguru==0.7.3",
+    "playwright==1.60.0",
+    "pyyaml==6.0.3",
+    "ziniao-amz2",
+]
+
+[dependency-groups]
+build = [
+    "pyinstaller==6.21.0",
+    "pyinstaller-hooks-contrib==2026.6",
+]
+
+[tool.uv.sources]
+ziniao-amz2 = { path = "src/rpa/ziniao_amz2.0", editable = true }
+
+[build-system]
+requires = ["setuptools==82.0.1"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = { "" = "src/rpa" }
+packages = ["amazon_rpa"]
